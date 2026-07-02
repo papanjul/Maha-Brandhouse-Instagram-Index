@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Performance Analyzer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F4EE; --panel:#FFFFFF; --panel2:#FBF9F5; --line:#E7E1D6;
+  --ink:#3A3548; --dim:#8B8496; --faint:#B5AFC0;
+  --guava:#E85D75; --guava-soft:#FDEDF0; --pandan:#2E9E63; --pandan-soft:#E7F6EE;
+  --mango:#D98E1F; --mango-soft:#FBF1DD; --chili:#D14949; --chili-soft:#FBE9E9;
+  --sky:#4A90C2; --lilac:#9B6BC7;
+  --disp:'Nunito',sans-serif; --body:'Plus Jakarta Sans',sans-serif;
+  --shadow:0 2px 12px rgba(60,50,80,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;min-height:100vh;padding-bottom:80px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 0}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;color:var(--guava);background:var(--guava-soft);border-radius:20px;padding:6px 14px}
+h1{font-family:var(--disp);font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-.01em;margin:12px 0 6px}
+.sub{color:var(--dim);font-size:15px;max-width:680px;line-height:1.55}
+.accbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.acc{font-family:var(--body);font-size:14px;font-weight:600;background:var(--panel);color:var(--dim);border:1.5px solid var(--line);border-radius:24px;padding:10px 20px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s ease}
+.acc:hover{transform:translateY(-1px);color:var(--ink)}
+.acc.on{background:var(--guava);color:#fff;border-color:var(--guava)}
+.acc.all.on{background:var(--pandan);color:#fff;border-color:var(--pandan)}
+.acc.add{border-style:dashed;box-shadow:none;color:var(--faint)}
+.acc.add:hover{color:var(--guava);border-color:var(--guava)}
+.acc:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+nav{display:flex;gap:10px;margin:20px 0 0;flex-wrap:wrap}
+nav button{font-family:var(--body);font-size:14px;font-weight:600;background:transparent;color:var(--dim);border:none;border-radius:12px;padding:11px 20px;cursor:pointer}
+nav button:hover{background:var(--panel);color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff}
+nav button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+main{padding-top:26px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:22px;box-shadow:var(--shadow)}
+.panel h2{font-family:var(--disp);font-size:19px;font-weight:800;margin-bottom:5px}
+.panel .hint{color:var(--dim);font-size:13.5px;margin-bottom:16px;line-height:1.5}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--dim);margin-bottom:6px}
+input.numfld{text-align:right}
+input[type=text],input[type=number]{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:var(--body);font-size:15px;padding:12px 13px;font-variant-numeric:tabular-nums}
+input:hover{border-color:var(--faint)}
+input:focus{outline:none;border-color:var(--guava);box-shadow:0 0 0 3px var(--guava-soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.fs-title{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--mango);background:var(--mango-soft);border-radius:10px;padding:9px 14px;margin-top:8px}
+.btn{font-family:var(--body);font-size:14.5px;font-weight:700;border:none;border-radius:12px;padding:13px 26px;cursor:pointer;background:var(--guava);color:#fff;box-shadow:0 2px 8px rgba(232,93,117,.3);transition:transform .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--faint)}
+.btn.small{padding:8px 15px;font-size:12.5px}
+.btn.danger{background:#fff;color:var(--chili);border:1.5px solid #F0C8C8;box-shadow:none}
+.btn.danger:hover{background:var(--chili-soft)}
+.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:700;color:var(--dim)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);font-weight:600}
+.tscroll{overflow-x:auto;border-radius:12px}
+.secrow td{color:var(--mango);font-size:12.5px;font-weight:800;padding-top:24px;border-bottom:2px solid var(--mango-soft);background:var(--panel)!important}
+.g-up{color:var(--pandan);font-weight:700} .g-dn{color:var(--chili);font-weight:700} .g-fl{color:var(--faint)}
+.chip{display:inline-block;font-size:11px;font-weight:800;border-radius:14px;padding:4px 11px}
+.c-EXCELLENT{background:var(--pandan-soft);color:var(--pandan)}
+.c-GOOD{background:#EFF7E6;color:#5C9432}
+.c-ONTRACK{background:var(--mango-soft);color:var(--mango)}
+.c-LOW{background:var(--chili-soft);color:var(--chili)}
+.months{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.mchip{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13.5px;font-weight:600}
+.mchip:hover{border-color:var(--guava)}
+.mchip button{background:none;border:none;color:var(--faint);cursor:pointer;font-size:16px;line-height:1}
+.mchip button:hover{color:var(--chili)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
+.card .k{font-size:12px;font-weight:700;color:var(--dim)}
+.card .v{font-family:var(--disp);font-size:28px;font-weight:900;margin:7px 0 3px;font-variant-numeric:tabular-nums}
+.card .d{font-size:13px;font-weight:600}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:280px;box-shadow:var(--shadow)}
+.chartbox h3{color:var(--dim);margin-bottom:14px;font-size:13px;font-weight:700}
+.empty{text-align:center;color:var(--dim);padding:60px 20px;font-size:15px}
+.thgrid{display:grid;grid-template-columns:1fr repeat(3,116px);gap:10px 14px;align-items:center;font-size:14px}
+.thgrid .h{font-size:11.5px;font-weight:700;color:var(--dim);text-align:center}
+.acclist{display:flex;flex-direction:column;gap:12px}
+.accitem{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;flex-wrap:wrap}
+.accitem .nm{font-size:14.5px;font-weight:700;flex:1;min-width:140px}
+.accitem .meta{font-size:12.5px;color:var(--faint);font-weight:600}
+footer{margin-top:36px;color:var(--faint);font-size:12px;text-align:center;line-height:1.6}
+@media(max-width:760px){.charts{grid-template-columns:1fr}.thgrid{grid-template-columns:1fr repeat(3,74px)}}
+.ovl{position:fixed;inset:0;background:rgba(58,53,72,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+.modal{background:#fff;border-radius:18px;padding:26px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.modal p{font-size:15px;line-height:1.5;margin-bottom:16px}
+.modal input{margin-bottom:16px}
+.mrow{display:flex;gap:10px;justify-content:flex-end}
+@media(prefers-reduced-motion:no-preference){.panel,.card{animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">📈 Monthly · Instagram + Ads + Sales</div>
+  <h1>Performance Analyzer</h1>
+  <p class="sub">Track every account in one place. Pick an account to drill in, or <b>All accounts</b> to compare them side by side. Organic is always Total − Ads, never an assumption.</p>
+  <div class="accbar" id="accBar" role="tablist" aria-label="Accounts"></div>
+  <nav>
+    <button class="on" data-tab="dash">📊 Dashboard</button>
+    <button data-tab="input">✏️ Data entry</button>
+    <button data-tab="thresh">🎯 Thresholds</button>
+  </nav>
+</header>
+<main>
+
+<!-- ============ DATA ENTRY ============ -->
+<section id="tab-input" hidden>
+  <div class="panel">
+    <h2>Accounts</h2>
+    <p class="hint">Add, rename or remove accounts. Each account keeps its own monthly history; thresholds are shared.</p>
+    <div class="acclist" id="accList"></div>
+    <div class="row"><button class="btn" id="addAccBtn">+ Add account</button></div>
+  </div>
+  <div id="entryForAcc">
+    <div class="panel">
+      <h2 id="monthsTitle">Months on record</h2>
+      <p class="hint">Click a month to load it into the form below for editing.</p>
+      <div class="months" id="monthChips"></div>
+    </div>
+    <div class="panel">
+      <h2 id="formTitle">Add a month</h2>
+      <p class="hint">All counts are monthly totals. Instagram Insights → account overview; Ads figures from Meta Ads Manager.</p>
+      <div class="grid">
+        <div><label for="f_label">Month label</label><input id="f_label" type="text" placeholder="e.g. May 2026"></div>
+        <div class="fs-title">Instagram Insights</div>
+        <div><label for="f_views">Views</label><input id="f_views" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_reach">Reach</label><input id="f_reach" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_inter">Content interactions</label><input id="f_inter" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_clicks">Link clicks</label><input id="f_clicks" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_visits">Profile visits</label><input id="f_visits" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_follows">Follows (new)</label><input id="f_follows" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div class="fs-title">Meta Ads Manager</div>
+        <div><label for="f_adsviews">Ads views</label><input id="f_adsviews" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_adsreach">Ads reach</label><input id="f_adsreach" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_adsspend">Ads spend (Rp)</label><input id="f_adsspend" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div class="fs-title">Sales — optional</div>
+        <div><label for="f_units">Units sold</label><input id="f_units" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+        <div><label for="f_revenue">Revenue (Rp)</label><input id="f_revenue" type="text" inputmode="numeric" class="numfld" placeholder="0" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="saveMonth">Save month</button>
+        <button class="btn ghost" id="clearForm">Clear form</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel" id="entryPickAcc" hidden>
+    <p class="hint" style="margin:0">You're on <b>All accounts</b> — select a specific account above to enter its data.</p>
+  </div>
+  <div class="panel">
+    <h2>Saving &amp; backup</h2>
+    <p class="hint" id="saveState" style="font-weight:700"></p>
+    <p class="hint">Auto-save keeps data in this browser on this device. To move data to another device or teammate — or as a safety copy — use Export; they open the same file and Import it.</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn ghost" id="exportBtn">Export workspace (JSON)</button>
+      <button class="btn ghost" id="importBtn">Import workspace</button>
+      <button class="btn danger" id="wipeBtn">Erase saved data</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="tab-dash">
+  <div id="dashEmpty" class="panel empty" hidden></div>
+  <!-- single account -->
+  <div id="dashSingle">
+    <div class="cards" id="kpiCards"></div>
+    <div class="charts">
+      <div class="chartbox"><h3>Views · organic vs ads</h3><canvas id="chViews"></canvas></div>
+      <div class="chartbox"><h3>Engagement rate by reach</h3><canvas id="chER"></canvas></div>
+    </div>
+    <div class="panel" style="margin-top:22px">
+      <h2>Full scorecard</h2>
+      <p class="hint">Latest month on the right. Growth is month-over-month. Grades follow your thresholds.</p>
+      <div class="tscroll"><table id="scoreTable"></table></div>
+    </div>
+  </div>
+  <!-- all accounts -->
+  <div id="dashAll" hidden>
+    <div class="cards" id="allCards"></div>
+    <div class="charts">
+      <div class="chartbox"><h3>Views trend by account</h3><canvas id="chAllViews"></canvas></div>
+      <div class="chartbox"><h3>Engagement rate by reach · latest month</h3><canvas id="chAllER"></canvas></div>
+    </div>
+    <div class="panel" style="margin-top:22px">
+      <h2>Account comparison — latest month per account</h2>
+      <p class="hint" id="allTableHint"></p>
+      <div class="tscroll"><table id="allTable"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THRESHOLDS ============ -->
+<section id="tab-thresh" hidden>
+  <div class="panel">
+    <h2>Status thresholds (shared by all accounts)</h2>
+    <p class="hint">A ratio is graded EXCELLENT / GOOD / ON TRACK when it meets or exceeds each column; below all three it grades LOW. Values are percentages.</p>
+    <div class="thgrid" id="threshGrid"></div>
+    <div class="row"><button class="btn" id="saveThresh">Apply thresholds</button>
+    <button class="btn ghost" id="resetThresh">Reset defaults</button></div>
+  </div>
+</section>
+
+<footer>Corrected formula set · ER=Interactions÷Reach · CTR=Clicks÷Reach · Follow conv.=Follows÷Profile visits · Organic=Total−Ads</footer>
+</main>
+</div>
+
+<script>
+const fmtN = n => n==null||isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US');
+const fmtP = n => n==null||isNaN(n)||!isFinite(n) ? '—' : (n*100).toFixed(1)+'%';
+const fmtRp = n => n==null||isNaN(n)||!isFinite(n) ? '—' : 'Rp'+Math.round(n).toLocaleString('en-US');
+const fmtRp1 = n => n==null||isNaN(n)||!isFinite(n) ? '—' : 'Rp'+n.toFixed(1);
+
+// ---------- in-app dialogs (browser prompt/alert/confirm are blocked in embedded windows) ----------
+function uiModal({msg, input=null, okText='OK', cancel=false}){
+  return new Promise(res=>{
+    const ov = document.createElement('div'); ov.className='ovl';
+    const box = document.createElement('div'); box.className='modal';
+    const p = document.createElement('p'); p.textContent = msg; box.appendChild(p);
+    let inp = null;
+    if(input!==null){ inp = document.createElement('input'); inp.type='text'; inp.value = input; box.appendChild(inp); }
+    const row = document.createElement('div'); row.className='mrow';
+    const done = v => { ov.remove(); res(v); };
+    if(cancel){
+      const c = document.createElement('button'); c.className='btn ghost'; c.textContent='Cancel';
+      c.addEventListener('click', ()=>done(input!==null?null:false)); row.appendChild(c);
+    }
+    const ok = document.createElement('button'); ok.className='btn'; ok.textContent = okText;
+    ok.addEventListener('click', ()=>done(input!==null ? inp.value : true));
+    row.appendChild(ok); box.appendChild(row); ov.appendChild(box); document.body.appendChild(ov);
+    (inp||ok).focus();
+    if(inp) inp.addEventListener('keydown', e=>{ if(e.key==='Enter') ok.click(); });
+    ov.addEventListener('click', e=>{ if(e.target===ov) done(input!==null?null:false); });
+    document.addEventListener('keydown', function esc(e){ if(e.key==='Escape'){ done(input!==null?null:false); document.removeEventListener('keydown', esc);} });
+  });
+}
+const uiAlert   = m => uiModal({msg:m});
+const uiConfirm = m => uiModal({msg:m, cancel:true, okText:'Yes'});
+const uiPrompt  = (m, def='') => uiModal({msg:m, input:def, cancel:true});
+
+const DEFAULT_TH = {
+  erReach:  {name:'Engagement rate by reach', ex:.20, gd:.10, ot:.05},
+  erViews:  {name:'Engagement rate by views', ex:.05, gd:.03, ot:.015},
+  ctr:      {name:'CTR from reach',           ex:.07, gd:.015, ot:.008},
+  pvr:      {name:'Profile visit rate',       ex:.06, gd:.03, ot:.015},
+  fcr:      {name:'Follow conversion rate',   ex:.10, gd:.06, ot:.03},
+  orgViews: {name:'Organic share of views',   ex:.70, gd:.50, ot:.30},
+};
+let thresholds = JSON.parse(JSON.stringify(DEFAULT_TH));
+
+// ---------- state: accounts ----------
+let accounts = [
+  {name:'@vodkaduatiga', months:[
+    {label:'Mar', views:878919, reach:159746, inter:30800, clicks:3600, visits:11700, follows:1000, adsviews:66797, adsreach:89522, adsspend:2000000, units:5147, revenue:null},
+    {label:'Apr', views:1313887, reach:297173, inter:39100, clicks:7300, visits:15500, follows:832, adsviews:281525, adsreach:207373, adsspend:2000000, units:28121, revenue:null},
+  ]},
+  {name:'@anggurduatiga', months:[]},
+];
+let curAcc = 0;          // index into accounts, or -1 = ALL
+let editIdx = -1;
+const ACC_COLORS = ['#E85D75','#2E9E63','#D98E1F','#4A90C2','#9B6BC7','#E0714A','#2FA8A0','#C75B9B'];
+const accColor = i => ACC_COLORS[i % ACC_COLORS.length];
+
+// ---------- auto-save (browser local storage) ----------
+const STORAGE_KEY = 'ig-analyzer-workspace-v2';
+let storageOK = false;
+try{ localStorage.setItem('__ig_test','1'); localStorage.removeItem('__ig_test'); storageOK = true; }catch(e){ storageOK = false; }
+
+function persist(){
+  if(!storageOK) return;
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({version:2, savedAt:new Date().toISOString(), thresholds, accounts, curAcc}));
+    const el = document.getElementById('saveState');
+    if(el) el.textContent = '✓ Auto-saved '+new Date().toLocaleTimeString();
+  }catch(e){ /* storage full or blocked — export button still works */ }
+}
+function loadSaved(){
+  if(!storageOK) return;
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(d.accounts && Array.isArray(d.accounts)) accounts = d.accounts;
+    if(d.thresholds) thresholds = d.thresholds;
+    if(typeof d.curAcc==='number' && d.curAcc >= -1 && d.curAcc < accounts.length) curAcc = d.curAcc;
+  }catch(e){ /* corrupt save — keep defaults */ }
+}
+function updateSaveBanner(){
+  const el = document.getElementById('saveState');
+  if(!el) return;
+  el.textContent = storageOK
+    ? '✓ Auto-save is ON — data is stored in this browser and reloads automatically when you reopen the file.'
+    : '⚠ Auto-save unavailable in this window (preview mode). Download the file and open it in your browser; meanwhile use Export/Import.';
+  el.style.color = storageOK ? 'var(--pandan)' : 'var(--mango)';
+}
+
+// ---------- derived metrics (the corrected formulas) ----------
+function derive(m){
+  const d = {};
+  const sd = (a,b)=> (a==null||b==null||b===0) ? null : a/b;
+  d.orgViews = (m.views!=null && m.adsviews!=null) ? m.views - m.adsviews : null;
+  d.orgReach = (m.reach!=null && m.adsreach!=null) ? m.reach - m.adsreach : null;
+  d.erReach  = sd(m.inter, m.reach);
+  d.erViews  = sd(m.inter, m.views);
+  d.ctr      = sd(m.clicks, m.reach);
+  d.pvr      = sd(m.visits, m.reach);
+  d.fcr      = sd(m.follows, m.visits);
+  d.orgShareViews = sd(d.orgViews, m.views);
+  d.adsShareViews = sd(m.adsviews, m.views);
+  d.orgShareReach = sd(d.orgReach, m.reach);
+  d.adsShareReach = sd(m.adsreach, m.reach);
+  d.cpv = sd(m.adsspend, m.adsviews);
+  d.cpc = sd(m.adsspend, m.clicks);
+  d.cpm = sd(m.adsspend, m.reach); if(d.cpm!=null) d.cpm*=1000;
+  d.salesConv = sd(m.units, m.reach);
+  d.unitsPerK = sd(m.units, m.views); if(d.unitsPerK!=null) d.unitsPerK*=1000;
+  d.cpu = sd(m.adsspend, m.units);
+  d.revPerK = sd(m.revenue, m.views); if(d.revPerK!=null) d.revPerK*=1000;
+  return d;
+}
+function grade(key, v){
+  if(v==null||isNaN(v)) return null;
+  const t = thresholds[key==='orgShareViews'?'orgViews':key];
+  if(!t) return null;
+  if(v>=t.ex) return 'EXCELLENT';
+  if(v>=t.gd) return 'GOOD';
+  if(v>=t.ot) return 'ON TRACK';
+  return 'LOW';
+}
+const growth = (cur, prev)=> (cur==null||prev==null||prev===0)?null:(cur-prev)/prev;
+
+// ---------- account bar ----------
+function renderAccBar(){
+  const bar = document.getElementById('accBar');
+  bar.innerHTML = '';
+  const all = document.createElement('button');
+  all.className = 'acc all' + (curAcc===-1?' on':'');
+  all.textContent = 'All accounts';
+  all.setAttribute('role','tab');
+  all.addEventListener('click', ()=>selectAcc(-1));
+  bar.appendChild(all);
+  accounts.forEach((a,i)=>{
+    const b = document.createElement('button');
+    b.className = 'acc' + (curAcc===i?' on':'');
+    b.textContent = a.name;
+    b.setAttribute('role','tab');
+    b.addEventListener('click', ()=>selectAcc(i));
+    bar.appendChild(b);
+  });
+  const add = document.createElement('button');
+  add.className = 'acc add';
+  add.textContent = '+ Add account';
+  add.addEventListener('click', addAccount);
+  bar.appendChild(add);
+}
+function selectAcc(i){
+  curAcc = i; editIdx = -1;
+  persist();
+  fillForm(null);
+  document.getElementById('formTitle').textContent = 'Add a month';
+  renderAccBar(); renderAccList(); renderChips(); renderDash();
+  document.getElementById('entryForAcc').hidden = (curAcc===-1);
+  document.getElementById('entryPickAcc').hidden = (curAcc!==-1);
+}
+async function addAccount(){
+  const name = await uiPrompt('Account handle (e.g. @o23hub):');
+  if(!name || !name.trim()) return;
+  const clean = name.trim().startsWith('@') ? name.trim() : '@'+name.trim();
+  if(accounts.some(a=>a.name.toLowerCase()===clean.toLowerCase())){ await uiAlert('That account already exists.'); return; }
+  accounts.push({name:clean, months:[]});
+  persist();
+  selectAcc(accounts.length-1);
+}
+document.getElementById('addAccBtn').addEventListener('click', addAccount);
+
+// ---------- account management list ----------
+function renderAccList(){
+  const box = document.getElementById('accList');
+  box.innerHTML = '';
+  accounts.forEach((a,i)=>{
+    const item = document.createElement('div');
+    item.className = 'accitem';
+    const dot = document.createElement('span');
+    dot.style.cssText = `width:10px;height:10px;border-radius:50%;background:${accColor(i)};flex:none`;
+    const nm = document.createElement('span');
+    nm.className = 'nm'; nm.textContent = a.name;
+    const meta = document.createElement('span');
+    meta.className = 'meta'; meta.textContent = a.months.length + (a.months.length===1?' month':' months');
+    const ren = document.createElement('button');
+    ren.className = 'btn ghost small'; ren.textContent = 'Rename';
+    ren.addEventListener('click', async ()=>{
+      const n = await uiPrompt('New name for '+a.name+':', a.name);
+      if(n && n.trim()){ a.name = n.trim().startsWith('@')?n.trim():'@'+n.trim(); persist(); refresh(); }
+    });
+    const sel = document.createElement('button');
+    sel.className = 'btn ghost small'; sel.textContent = curAcc===i?'Selected':'Select';
+    sel.addEventListener('click', ()=>selectAcc(i));
+    const del = document.createElement('button');
+    del.className = 'btn danger small'; del.textContent = 'Delete';
+    del.addEventListener('click', async ()=>{
+      if(accounts.length===1){ await uiAlert('Keep at least one account.'); return; }
+      if(await uiConfirm('Delete '+a.name+' and all its data?')){
+        accounts.splice(i,1);
+        if(curAcc>=accounts.length) curAcc = accounts.length-1;
+        persist();
+        refresh();
+      }
+    });
+    item.append(dot, nm, meta, sel, ren, del);
+    box.appendChild(item);
+  });
+}
+function refresh(){ renderAccBar(); renderAccList(); renderChips(); renderDash(); }
+
+// ---------- tabs ----------
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    ['dash','input','thresh'].forEach(t=>{
+      document.getElementById('tab-'+t).hidden = (t!==b.dataset.tab);
+    });
+    if(b.dataset.tab==='dash') renderDash();
+  });
+});
+
+// ---------- data entry ----------
+const FIELDS = ['label','views','reach','inter','clicks','visits','follows','adsviews','adsreach','adsspend','units','revenue'];
+// numbers are typed and shown with thousand separators (e.g. 170,705);
+// parsing keeps digits only, so pasting Indonesian format (170.705) or plain 170705 also works
+const parseNum = v => { const d = String(v).replace(/[^0-9]/g,''); return d==='' ? null : Number(d); };
+function readForm(){
+  const m = {};
+  FIELDS.forEach(f=>{
+    const el = document.getElementById('f_'+f);
+    if(f==='label'){ m.label = el.value.trim(); }
+    else{ m[f] = parseNum(el.value); }
+  });
+  return m;
+}
+function fillForm(m){
+  FIELDS.forEach(f=>{
+    const el = document.getElementById('f_'+f);
+    if(f==='label'){ el.value = (m && m.label!=null) ? m.label : ''; }
+    else{ el.value = (m && m[f]!=null) ? Number(m[f]).toLocaleString('en-US') : ''; }
+  });
+}
+// live thousand-separator formatting while typing, caret position preserved
+function fmtField(el){
+  const raw = el.value;
+  const caret = el.selectionStart ?? raw.length;
+  const digitsRight = raw.slice(caret).replace(/[^0-9]/g,'').length;
+  const digits = raw.replace(/[^0-9]/g,'');
+  const out = digits==='' ? '' : Number(digits).toLocaleString('en-US');
+  el.value = out;
+  let pos = out.length, seen = 0;
+  while(pos > 0 && seen < digitsRight){ pos--; if(/[0-9]/.test(out[pos])) seen++; }
+  el.setSelectionRange(pos, pos);
+}
+document.querySelectorAll('.numfld').forEach(el=>{
+  el.addEventListener('input', ()=>fmtField(el));
+});
+function renderChips(){
+  const box = document.getElementById('monthChips');
+  box.innerHTML = '';
+  if(curAcc===-1) return;
+  const acc = accounts[curAcc];
+  document.getElementById('monthsTitle').textContent = 'Months on record — '+acc.name;
+  if(!acc.months.length){ box.innerHTML = '<span class="hint">No months yet for this account.</span>'; return; }
+  acc.months.forEach((m,i)=>{
+    const chipEl = document.createElement('span');
+    chipEl.className = 'mchip';
+    const b = document.createElement('button');
+    b.textContent = '×'; b.title = 'Delete '+m.label; b.setAttribute('aria-label','Delete '+m.label);
+    b.addEventListener('click', async e=>{ e.stopPropagation();
+      if(await uiConfirm('Delete '+m.label+' from '+acc.name+'?')){ acc.months.splice(i,1); editIdx=-1; persist(); renderChips(); renderDash(); }});
+    const t = document.createElement('span');
+    t.textContent = m.label; t.style.cursor='pointer';
+    t.addEventListener('click', ()=>{ editIdx=i; fillForm(m); document.getElementById('formTitle').textContent='Editing: '+m.label+' — '+acc.name; });
+    chipEl.append(t, b); box.appendChild(chipEl);
+  });
+}
+document.getElementById('saveMonth').addEventListener('click', async ()=>{
+  if(curAcc===-1){ await uiAlert('Select an account first.'); return; }
+  const acc = accounts[curAcc];
+  const m = readForm();
+  if(!m.label){ await uiAlert('Give the month a label first.'); return; }
+  if(m.adsviews!=null && m.views!=null && m.adsviews>m.views){ await uiAlert('Ads views can’t exceed total views — check the numbers.'); return; }
+  if(m.adsreach!=null && m.reach!=null && m.adsreach>m.reach){ await uiAlert('Ads reach can’t exceed total reach — check the numbers.'); return; }
+  if(editIdx>=0){ acc.months[editIdx]=m; } else { acc.months.push(m); }
+  persist();
+  editIdx=-1; fillForm(null);
+  document.getElementById('formTitle').textContent='Add a month';
+  renderChips(); renderAccList(); renderDash();
+});
+document.getElementById('clearForm').addEventListener('click', ()=>{
+  editIdx=-1; fillForm(null);
+  document.getElementById('formTitle').textContent='Add a month';
+});
+
+// export / import (whole workspace; accepts old single-account files too)
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify({version:2, thresholds, accounts},null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'instagram-analyzer-workspace.json';
+  a.click();
+});
+document.getElementById('importBtn').addEventListener('click', ()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{ try{
+      const d = JSON.parse(rd.result);
+      if(d.accounts){ accounts = d.accounts; }
+      else if(d.months){ accounts = [{name: d.account || '@account', months: d.months}]; }
+      if(d.thresholds) thresholds = d.thresholds;
+      curAcc = 0; editIdx = -1;
+      persist();
+      renderThresh(); refresh();
+    }catch(err){ uiAlert('That file couldn’t be read as analyzer data.'); } };
+  rd.readAsText(f);
+  e.target.value = '';
+});
+
+// ---------- thresholds ----------
+function renderThresh(){
+  const g = document.getElementById('threshGrid');
+  g.innerHTML = '<div></div><div class="h">Excellent ≥</div><div class="h">Good ≥</div><div class="h">On track ≥</div>';
+  Object.entries(thresholds).forEach(([k,t])=>{
+    g.insertAdjacentHTML('beforeend', `<div>${t.name}</div>`+
+      ['ex','gd','ot'].map(f=>`<input type="number" step="0.1" min="0" data-k="${k}" data-f="${f}" value="${(t[f]*100).toFixed(1)}" aria-label="${t.name} ${f}">`).join(''));
+  });
+}
+document.getElementById('saveThresh').addEventListener('click', ()=>{
+  document.querySelectorAll('#threshGrid input').forEach(el=>{
+    thresholds[el.dataset.k][el.dataset.f] = Number(el.value)/100;
+  });
+  persist();
+  renderDash();
+  uiAlert('Thresholds applied to all accounts.');
+});
+document.getElementById('resetThresh').addEventListener('click', ()=>{
+  thresholds = JSON.parse(JSON.stringify(DEFAULT_TH));
+  persist();
+  renderThresh(); renderDash();
+});
+
+// ---------- charts ----------
+let charts = {};
+function mkChart(id, cfg){
+  if(charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), cfg);
+}
+function chartCommon(){
+  const css = getComputedStyle(document.documentElement);
+  const dim = css.getPropertyValue('--dim').trim(), line = css.getPropertyValue('--line').trim();
+  return {responsive:true,
+    plugins:{legend:{labels:{color:dim, font:{family:"'Plus Jakarta Sans'",size:11,weight:600}}}},
+    scales:{x:{ticks:{color:dim,font:{family:"'Plus Jakarta Sans'",size:11,weight:600}},grid:{color:line}},
+            y:{ticks:{color:dim,font:{family:"'Plus Jakarta Sans'",size:11,weight:600}},grid:{color:line}}}};
+}
+
+// ---------- dashboard ----------
+function chip(g){ return g?`<span class="chip c-${g.replace(' ','')}">${g}</span>`:'—'; }
+function gcell(v){
+  if(v==null) return '<td class="g-fl">—</td>';
+  const cls = v>0.001?'g-up':v<-0.001?'g-dn':'g-fl';
+  const arrow = v>0.001?'▲':v<-0.001?'▼':'—';
+  return `<td class="${cls}">${arrow} ${fmtP(Math.abs(v))}</td>`;
+}
+function renderDash(){
+  const single = document.getElementById('dashSingle');
+  const allV = document.getElementById('dashAll');
+  const emptyBox = document.getElementById('dashEmpty');
+  if(curAcc===-1){ single.hidden = true; renderAllDash(allV, emptyBox); }
+  else{ allV.hidden = true; renderSingleDash(single, emptyBox); }
+}
+
+function renderSingleDash(root, emptyBox){
+  const acc = accounts[curAcc];
+  const months = acc.months;
+  if(!months.length){
+    emptyBox.hidden = false;
+    emptyBox.textContent = 'No data yet for '+acc.name+'. Open “Data entry” and add its first month.';
+    root.hidden = true; return;
+  }
+  emptyBox.hidden = true; root.hidden = false;
+
+  const D = months.map(derive);
+  const last = months.length-1, prev = last-1;
+
+  // last flag = "lower is better" (cost metrics): a decrease is colored green
+  const cardDefs = [
+    ['Views', months[last].views, prev>=0?growth(months[last].views,months[prev].views):null, fmtN, false],
+    ['Reach', months[last].reach, prev>=0?growth(months[last].reach,months[prev].reach):null, fmtN, false],
+    ['Engagement rate (reach)', D[last].erReach, prev>=0?growth(D[last].erReach,D[prev].erReach):null, fmtP, false],
+    ['Follow conversion', D[last].fcr, prev>=0?growth(D[last].fcr,D[prev].fcr):null, fmtP, false],
+    ['Cost / view (ads)', D[last].cpv, prev>=0?growth(D[last].cpv,D[prev].cpv):null, fmtRp1, true],
+  ];
+  document.getElementById('kpiCards').innerHTML = cardDefs.map(([k,v,g,f,lowerIsBetter])=>{
+    let d='';
+    if(g!=null){
+      const improving = lowerIsBetter ? g<0 : g>0;
+      const worsening = lowerIsBetter ? g>0 : g<0;
+      const cls = improving?'g-up':worsening?'g-dn':'g-fl';
+      const arrow = g>0?'▲':g<0?'▼':'—';
+      d=`<div class="d ${cls}">${arrow} ${fmtP(Math.abs(g))} MoM${lowerIsBetter?' · lower = better':''}</div>`;
+    }
+    return `<div class="card"><div class="k">${k} · ${months[last].label} · ${acc.name}</div><div class="v">${f(v)}</div>${d}</div>`;
+  }).join('');
+
+  const labels = months.map(m=>m.label);
+  const common = chartCommon();
+  const css = getComputedStyle(document.documentElement);
+  const guava=css.getPropertyValue('--guava').trim(), pandan=css.getPropertyValue('--pandan').trim();
+  mkChart('chViews', {type:'bar',
+    data:{labels, datasets:[
+      {label:'Organic views', data:D.map(d=>d.orgViews), backgroundColor:pandan, stack:'v'},
+      {label:'Ads views', data:months.map(m=>m.adsviews), backgroundColor:guava, stack:'v'}]},
+    options:{...common, scales:{x:{...common.scales.x, stacked:true}, y:{...common.scales.y, stacked:true}}}});
+  mkChart('chER', {type:'line',
+    data:{labels, datasets:[{label:'ER by reach', data:D.map(d=>d.erReach==null?null:d.erReach*100),
+      borderColor:guava, backgroundColor:guava, tension:.3, pointRadius:4}]},
+    options:{...common, scales:{...common.scales, y:{...common.scales.y, ticks:{...common.scales.y.ticks, callback:v=>v+'%'}}}}});
+
+  const T = document.getElementById('scoreTable');
+  let html = '<thead><tr><th>Metric</th>' + months.map(m=>`<th>${m.label}</th>`).join('') + '</tr></thead><tbody>';
+  const sec = t=>`<tr class="secrow"><td colspan="${months.length+1}">${t}</td></tr>`;
+  const rowN = (name, vals, f)=>'<tr><td>'+name+'</td>'+vals.map(v=>`<td>${f(v)}</td>`).join('')+'</tr>';
+  const rowG = (name, vals)=>'<tr><td>'+name+' Δ</td>'+vals.map((v,i)=>i===0?'<td class="g-fl">—</td>':gcell(growth(vals[i],vals[i-1]))).join('')+'</tr>';
+  const rowS = (name, key, vals)=>'<tr><td>'+name+'</td>'+vals.map(v=>`<td>${chip(grade(key,v))}</td>`).join('')+'</tr>';
+
+  html += sec('KPI overview');
+  [['Views','views'],['Reach','reach'],['Content interactions','inter'],['Link clicks','clicks'],['Profile visits','visits'],['Follows (new)','follows']]
+    .forEach(([n,k])=>{ const vals=months.map(m=>m[k]); html += rowN(n, vals, fmtN) + rowG(n, vals); });
+  html += sec('Organic vs ads');
+  html += rowN('Organic views', D.map(d=>d.orgViews), fmtN);
+  html += rowN('Ads views', months.map(m=>m.adsviews), fmtN);
+  html += rowN('Organic reach', D.map(d=>d.orgReach), fmtN);
+  html += rowN('Ads reach', months.map(m=>m.adsreach), fmtN);
+  html += rowN('Organic share of views', D.map(d=>d.orgShareViews), fmtP);
+  html += rowN('Ads share of views', D.map(d=>d.adsShareViews), fmtP);
+  html += rowN('Organic share of reach', D.map(d=>d.orgShareReach), fmtP);
+  html += rowN('Ads share of reach', D.map(d=>d.adsShareReach), fmtP);
+  html += sec('Performance ratios');
+  html += rowN('Engagement rate by reach', D.map(d=>d.erReach), fmtP);
+  html += rowS('· status','erReach', D.map(d=>d.erReach));
+  html += rowN('Engagement rate by views', D.map(d=>d.erViews), fmtP);
+  html += rowS('· status','erViews', D.map(d=>d.erViews));
+  html += rowN('CTR from reach', D.map(d=>d.ctr), fmtP);
+  html += rowS('· status','ctr', D.map(d=>d.ctr));
+  html += rowN('Profile visit rate', D.map(d=>d.pvr), fmtP);
+  html += rowS('· status','pvr', D.map(d=>d.pvr));
+  html += rowN('Follow conversion rate', D.map(d=>d.fcr), fmtP);
+  html += rowS('· status','fcr', D.map(d=>d.fcr));
+  html += rowS('Organic share of views — status','orgShareViews', D.map(d=>d.orgShareViews));
+  html += sec('Ads efficiency');
+  html += rowN('Cost per view (ads)', D.map(d=>d.cpv), fmtRp1);
+  html += rowN('Cost per link click', D.map(d=>d.cpc), fmtRp);
+  html += rowN('Cost per 1000 reach (CPM)', D.map(d=>d.cpm), fmtRp);
+  html += sec('Sales linkage');
+  html += rowN('Sales conversion from reach', D.map(d=>d.salesConv), fmtP);
+  html += rowN('Units per 1000 views', D.map(d=>d.unitsPerK), v=>v==null?'—':v.toFixed(1));
+  html += rowN('Ads cost per unit sold', D.map(d=>d.cpu), fmtRp);
+  html += rowN('Revenue per 1000 views', D.map(d=>d.revPerK), fmtRp);
+  html += '</tbody>';
+  T.innerHTML = html;
+}
+
+// ---------- ALL ACCOUNTS view ----------
+function renderAllDash(root, emptyBox){
+  const withData = accounts.map((a,i)=>({a,i})).filter(x=>x.a.months.length);
+  if(!withData.length){
+    emptyBox.hidden = false;
+    emptyBox.textContent = 'No data in any account yet. Pick an account and add its first month in “Data entry”.';
+    root.hidden = true; return;
+  }
+  emptyBox.hidden = true; root.hidden = false;
+
+  // portfolio cards: sum of each account's LATEST month
+  const latest = withData.map(x=>({name:x.a.name, i:x.i, m:x.a.months[x.a.months.length-1], d:derive(x.a.months[x.a.months.length-1])}));
+  const sum = k => latest.reduce((s,x)=> x.m[k]==null?s:s+x.m[k], 0);
+  const totV = sum('views'), totR = sum('reach'), totI = sum('inter'), totSp = sum('adsspend'), totU = sum('units');
+  const bestER = latest.reduce((b,x)=> (x.d.erReach!=null && (b==null||x.d.erReach>b.d.erReach))?x:b, null);
+  document.getElementById('allCards').innerHTML = [
+    ['Accounts tracked', accounts.length + ' ('+withData.length+' with data)', ''],
+    ['Total views · latest months', fmtN(totV), ''],
+    ['Total reach · latest months', fmtN(totR), ''],
+    ['Portfolio ER by reach', totR? fmtP(totI/totR):'—', ''],
+    ['Total ads spend', fmtRp(totSp), totU?('· '+fmtRp(totSp/totU)+' per unit sold'):''],
+    ['Best engagement', bestER? bestER.name+' · '+fmtP(bestER.d.erReach):'—', ''],
+  ].map(([k,v,d])=>`<div class="card"><div class="k">${k}</div><div class="v" style="font-size:20px">${v}</div><div class="d g-fl">${d}</div></div>`).join('');
+
+  // views trend by account (union of month labels, in order of first appearance)
+  const labelOrder = [];
+  accounts.forEach(a=>a.months.forEach(m=>{ if(!labelOrder.includes(m.label)) labelOrder.push(m.label); }));
+  const common = chartCommon();
+  mkChart('chAllViews', {type:'line',
+    data:{labels: labelOrder, datasets: withData.map(x=>({
+      label: x.a.name,
+      data: labelOrder.map(l=>{ const m=x.a.months.find(mm=>mm.label===l); return m?m.views:null; }),
+      borderColor: accColor(x.i), backgroundColor: accColor(x.i), tension:.3, pointRadius:4, spanGaps:true }))},
+    options: common});
+  mkChart('chAllER', {type:'bar',
+    data:{labels: latest.map(x=>x.name), datasets:[{label:'ER by reach (latest)',
+      data: latest.map(x=>x.d.erReach==null?null:x.d.erReach*100),
+      backgroundColor: latest.map(x=>accColor(x.i))}]},
+    options:{...common, plugins:{legend:{display:false}},
+      scales:{...common.scales, y:{...common.scales.y, ticks:{...common.scales.y.ticks, callback:v=>v+'%'}}}}});
+
+  // comparison table: metrics as rows, accounts as columns (latest month each)
+  document.getElementById('allTableHint').textContent =
+    'Comparing: ' + latest.map(x=>x.name+' ('+x.m.label+')').join(' · ') + '. Grades use the shared thresholds.';
+  const T = document.getElementById('allTable');
+  let html = '<thead><tr><th>Metric</th>' + latest.map(x=>`<th>${x.name}<br><span style="color:var(--faint)">${x.m.label}</span></th>`).join('') + '</tr></thead><tbody>';
+  const sec = t=>`<tr class="secrow"><td colspan="${latest.length+1}">${t}</td></tr>`;
+  const row = (name, get, f)=>'<tr><td>'+name+'</td>'+latest.map(x=>`<td>${f(get(x))}</td>`).join('')+'</tr>';
+  const rowS = (name, key, get)=>'<tr><td>'+name+'</td>'+latest.map(x=>`<td>${chip(grade(key,get(x)))}</td>`).join('')+'</tr>';
+  const rowMoM = (name, kind, key)=>'<tr><td>'+name+' Δ MoM</td>'+latest.map(x=>{
+      const ms = accounts[x.i].months;
+      if(ms.length<2) return '<td class="g-fl">—</td>';
+      const cur = kind==='raw' ? ms[ms.length-1][key] : derive(ms[ms.length-1])[key];
+      const prv = kind==='raw' ? ms[ms.length-2][key] : derive(ms[ms.length-2])[key];
+      return gcell(growth(cur, prv));
+    }).join('')+'</tr>';
+
+  html += sec('KPI overview · latest month');
+  html += row('Views', x=>x.m.views, fmtN) + rowMoM('Views','raw','views');
+  html += row('Reach', x=>x.m.reach, fmtN) + rowMoM('Reach','raw','reach');
+  html += row('Content interactions', x=>x.m.inter, fmtN);
+  html += row('Link clicks', x=>x.m.clicks, fmtN);
+  html += row('Profile visits', x=>x.m.visits, fmtN);
+  html += row('Follows (new)', x=>x.m.follows, fmtN);
+  html += sec('Organic vs ads');
+  html += row('Organic views', x=>x.d.orgViews, fmtN);
+  html += row('Ads views', x=>x.m.adsviews, fmtN);
+  html += row('Organic share of views', x=>x.d.orgShareViews, fmtP);
+  html += row('Ads share of views', x=>x.d.adsShareViews, fmtP);
+  html += sec('Performance ratios');
+  html += row('Engagement rate by reach', x=>x.d.erReach, fmtP);
+  html += rowS('· status','erReach', x=>x.d.erReach);
+  html += row('Engagement rate by views', x=>x.d.erViews, fmtP);
+  html += rowS('· status','erViews', x=>x.d.erViews);
+  html += row('CTR from reach', x=>x.d.ctr, fmtP);
+  html += rowS('· status','ctr', x=>x.d.ctr);
+  html += row('Profile visit rate', x=>x.d.pvr, fmtP);
+  html += rowS('· status','pvr', x=>x.d.pvr);
+  html += row('Follow conversion rate', x=>x.d.fcr, fmtP);
+  html += rowS('· status','fcr', x=>x.d.fcr);
+  html += sec('Ads efficiency');
+  html += row('Ads spend', x=>x.m.adsspend, fmtRp);
+  html += row('Cost per view (ads)', x=>x.d.cpv, fmtRp1);
+  html += row('Cost per link click', x=>x.d.cpc, fmtRp);
+  html += row('Cost per 1000 reach (CPM)', x=>x.d.cpm, fmtRp);
+  html += sec('Sales linkage');
+  html += row('Units sold', x=>x.m.units, fmtN);
+  html += row('Sales conversion from reach', x=>x.d.salesConv, fmtP);
+  html += row('Ads cost per unit sold', x=>x.d.cpu, fmtRp);
+  html += '</tbody>';
+  T.innerHTML = html;
+}
+
+document.getElementById('wipeBtn').addEventListener('click', async ()=>{
+  if(!await uiConfirm('Erase all saved data from this browser? Export first if you want a backup.')) return;
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  location.reload();
+});
+
+loadSaved();
+renderAccBar(); renderAccList(); renderThresh(); renderChips(); renderDash();
+updateSaveBanner();
+document.getElementById('entryForAcc').hidden = (curAcc===-1);
+document.getElementById('entryPickAcc').hidden = (curAcc!==-1);
+</script>
+</body>
+</html>
