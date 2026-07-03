@@ -6,110 +6,115 @@
 <title>Instagram Performance Analyzer</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F7F4EE; --panel:#FFFFFF; --panel2:#FBF9F5; --line:#E7E1D6;
-  --ink:#3A3548; --dim:#8B8496; --faint:#B5AFC0;
-  --guava:#E85D75; --guava-soft:#FDEDF0; --pandan:#2E9E63; --pandan-soft:#E7F6EE;
-  --mango:#D98E1F; --mango-soft:#FBF1DD; --chili:#D14949; --chili-soft:#FBE9E9;
-  --sky:#4A90C2; --lilac:#9B6BC7;
-  --disp:'Nunito',sans-serif; --body:'Plus Jakarta Sans',sans-serif;
-  --shadow:0 2px 12px rgba(60,50,80,.07);
+  --bg:#FFFFFF; --panel:#FFFFFF; --panel2:#F7F6F3; --line:#E3E1DB;
+  --ink:#101010; --dim:#6E6D69; --faint:#ABA9A2;
+  --guava:#101010; --guava-soft:#F0EFEB;
+  --pandan:#3D7A54; --pandan-soft:#ECF2EE;
+  --mango:#9A7B2D; --mango-soft:#F5F0E2;
+  --chili:#B23A2E; --chili-soft:#F7EAE8;
+  --sky:#101010; --lilac:#6E6D69;
+  --disp:'Archivo',sans-serif; --body:'Archivo',sans-serif;
+  --shadow:none;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;min-height:100vh;padding-bottom:80px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{padding:34px 0 0}
-.eyebrow{display:inline-block;font-size:12px;font-weight:700;color:var(--guava);background:var(--guava-soft);border-radius:20px;padding:6px 14px}
-h1{font-family:var(--disp);font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-.01em;margin:12px 0 6px}
-.sub{color:var(--dim);font-size:15px;max-width:680px;line-height:1.55}
-.accbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0;padding-bottom:20px;border-bottom:1px solid var(--line)}
-.acc{font-family:var(--body);font-size:14px;font-weight:600;background:var(--panel);color:var(--dim);border:1.5px solid var(--line);border-radius:24px;padding:10px 20px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s ease}
-.acc:hover{transform:translateY(-1px);color:var(--ink)}
-.acc.on{background:var(--guava);color:#fff;border-color:var(--guava)}
-.acc.all.on{background:var(--pandan);color:#fff;border-color:var(--pandan)}
-.acc.add{border-style:dashed;box-shadow:none;color:var(--faint)}
-.acc.add:hover{color:var(--guava);border-color:var(--guava)}
-.acc:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-nav{display:flex;gap:10px;margin:20px 0 0;flex-wrap:wrap}
-nav button{font-family:var(--body);font-size:14px;font-weight:600;background:transparent;color:var(--dim);border:none;border-radius:12px;padding:11px 20px;cursor:pointer}
-nav button:hover{background:var(--panel);color:var(--ink)}
-nav button.on{background:var(--ink);color:#fff}
-nav button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-main{padding-top:26px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:22px;box-shadow:var(--shadow)}
-.panel h2{font-family:var(--disp);font-size:19px;font-weight:800;margin-bottom:5px}
-.panel .hint{color:var(--dim);font-size:13.5px;margin-bottom:16px;line-height:1.5}
-label{display:block;font-size:12.5px;font-weight:700;color:var(--dim);margin-bottom:6px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;min-height:100vh;padding-bottom:90px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{padding:44px 0 0}
+.eyebrow{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--dim);padding:0 0 10px;border-bottom:1px solid var(--ink)}
+h1{font-family:var(--disp);font-size:clamp(30px,5vw,54px);font-weight:800;letter-spacing:-.02em;text-transform:uppercase;margin:18px 0 10px;line-height:1.02}
+.sub{color:var(--dim);font-size:14.5px;max-width:640px;line-height:1.65}
+.accbar{display:flex;gap:0;flex-wrap:wrap;margin:28px 0 0;border:1px solid var(--ink)}
+.acc{font-family:var(--body);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:transparent;color:var(--ink);border:none;border-right:1px solid var(--ink);padding:13px 20px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.acc:last-child{border-right:none}
+.acc:hover{background:var(--panel2)}
+.acc.on{background:var(--ink);color:#fff}
+.acc.all.on{background:var(--ink);color:#fff}
+.acc.add{color:var(--faint)}
+.acc.add:hover{color:var(--ink)}
+.acc:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+nav{display:flex;gap:28px;margin:26px 0 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav button{font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;background:transparent;color:var(--faint);border:none;border-bottom:2px solid transparent;padding:12px 2px 14px;cursor:pointer;transition:color .15s ease}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);border-bottom-color:var(--ink)}
+nav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+main{padding-top:34px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:30px;margin-bottom:26px}
+.panel h2{font-family:var(--disp);font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+.panel .hint{color:var(--dim);font-size:13px;margin-bottom:18px;line-height:1.6}
+label{display:block;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
 input.numfld{text-align:right}
-input[type=text],input[type=number]{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:var(--body);font-size:15px;padding:12px 13px;font-variant-numeric:tabular-nums}
-input:hover{border-color:var(--faint)}
-input:focus{outline:none;border-color:var(--guava);box-shadow:0 0 0 3px var(--guava-soft)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
-.fs-title{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--mango);background:var(--mango-soft);border-radius:10px;padding:9px 14px;margin-top:8px}
-.btn{font-family:var(--body);font-size:14.5px;font-weight:700;border:none;border-radius:12px;padding:13px 26px;cursor:pointer;background:var(--guava);color:#fff;box-shadow:0 2px 8px rgba(232,93,117,.3);transition:transform .12s ease}
-.btn:hover{transform:translateY(-1px)}
-.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
-.btn.ghost:hover{border-color:var(--faint)}
-.btn.small{padding:8px 15px;font-size:12.5px}
-.btn.danger{background:#fff;color:var(--chili);border:1.5px solid #F0C8C8;box-shadow:none}
-.btn.danger:hover{background:var(--chili-soft)}
-.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;font-weight:700;color:var(--dim)}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);font-weight:600}
-.tscroll{overflow-x:auto;border-radius:12px}
-.secrow td{color:var(--mango);font-size:12.5px;font-weight:800;padding-top:24px;border-bottom:2px solid var(--mango-soft);background:var(--panel)!important}
-.g-up{color:var(--pandan);font-weight:700} .g-dn{color:var(--chili);font-weight:700} .g-fl{color:var(--faint)}
-.chip{display:inline-block;font-size:11px;font-weight:800;border-radius:14px;padding:4px 11px}
+input[type=text],input[type=number]{width:100%;background:#fff;border:1px solid var(--line);border-radius:0;color:var(--ink);font-family:var(--body);font-size:15px;padding:12px 13px;font-variant-numeric:tabular-nums;transition:border-color .15s ease}
+input:hover{border-color:var(--dim)}
+input:focus{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:18px}
+.fs-title{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);padding:18px 0 8px;margin-top:6px}
+.btn{font-family:var(--body);font-size:11.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--ink);border-radius:0;padding:14px 28px;cursor:pointer;background:var(--ink);color:#fff;transition:background .15s ease,color .15s ease}
+.btn:hover{background:#fff;color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.small{padding:9px 16px;font-size:10px}
+.btn.danger{background:#fff;color:var(--chili);border-color:var(--chili)}
+.btn.danger:hover{background:var(--chili);color:#fff}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);font-weight:500}
+.tscroll{overflow-x:auto}
+.secrow td{color:var(--ink);font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;padding-top:28px;border-bottom:1px solid var(--ink);background:var(--panel)!important}
+.g-up{color:var(--pandan);font-weight:600} .g-dn{color:var(--chili);font-weight:600} .g-fl{color:var(--faint)}
+.chip{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.14em;border-radius:0;padding:4px 10px;border:1px solid currentColor}
 .c-EXCELLENT{background:var(--pandan-soft);color:var(--pandan)}
-.c-GOOD{background:#EFF7E6;color:#5C9432}
+.c-GOOD{background:#F0F4EC;color:#5C7A46}
 .c-ONTRACK{background:var(--mango-soft);color:var(--mango)}
 .c-LOW{background:var(--chili-soft);color:var(--chili)}
 .months{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.mchip{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13.5px;font-weight:600}
-.mchip:hover{border-color:var(--guava)}
-.mchip button{background:none;border:none;color:var(--faint);cursor:pointer;font-size:16px;line-height:1}
+.mchip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:0;padding:10px 15px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:border-color .15s ease}
+.mchip:hover{border-color:var(--ink)}
+.mchip button{background:none;border:none;color:var(--faint);cursor:pointer;font-size:15px;line-height:1}
 .mchip button:hover{color:var(--chili)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
-.card .k{font-size:12px;font-weight:700;color:var(--dim)}
-.card .v{font-family:var(--disp);font-size:28px;font-weight:900;margin:7px 0 3px;font-variant-numeric:tabular-nums}
-.card .d{font-size:13px;font-weight:600}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:280px;box-shadow:var(--shadow)}
-.chartbox h3{color:var(--dim);margin-bottom:14px;font-size:13px;font-weight:700}
-.empty{text-align:center;color:var(--dim);padding:60px 20px;font-size:15px}
-.thgrid{display:grid;grid-template-columns:1fr repeat(3,116px);gap:10px 14px;align-items:center;font-size:14px}
-.thgrid .h{font-size:11.5px;font-weight:700;color:var(--dim);text-align:center}
-.acclist{display:flex;flex-direction:column;gap:12px}
-.accitem{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;flex-wrap:wrap}
-.accitem .nm{font-size:14.5px;font-weight:700;flex:1;min-width:140px}
-.accitem .meta{font-size:12.5px;color:var(--faint);font-weight:600}
-footer{margin-top:36px;color:var(--faint);font-size:12px;text-align:center;line-height:1.6}
-@media(max-width:760px){.charts{grid-template-columns:1fr}.thgrid{grid-template-columns:1fr repeat(3,74px)}}
-.ovl{position:fixed;inset:0;background:rgba(58,53,72,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
-.modal{background:#fff;border-radius:18px;padding:26px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-.modal p{font-size:15px;line-height:1.5;margin-bottom:16px}
-.modal input{margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin-bottom:26px;border:1px solid var(--ink)}
+.card{background:var(--panel);border:none;border-right:1px solid var(--line);border-radius:0;padding:22px 22px 20px}
+.card:last-child{border-right:none}
+.card .k{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.card .v{font-family:var(--disp);font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.card .d{font-size:12px;font-weight:600}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:24px;min-height:280px}
+.chartbox h3{color:var(--ink);margin-bottom:16px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:10px}
+.empty{text-align:center;color:var(--dim);padding:70px 20px;font-size:14px;letter-spacing:.04em}
+.thgrid{display:grid;grid-template-columns:1fr repeat(3,120px);gap:10px 16px;align-items:center;font-size:13.5px}
+.thgrid .h{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:center}
+.acclist{display:flex;flex-direction:column;gap:0;border:1px solid var(--line)}
+.accitem{display:flex;gap:14px;align-items:center;background:#fff;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:15px 18px;flex-wrap:wrap}
+.accitem:last-child{border-bottom:none}
+.accitem .nm{font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;flex:1;min-width:150px}
+.accitem .meta{font-size:11px;color:var(--faint);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+footer{margin-top:48px;color:var(--faint);font-size:10.5px;text-align:center;line-height:1.8;letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:760px){.charts{grid-template-columns:1fr}.thgrid{grid-template-columns:1fr repeat(3,76px)}.cards{grid-template-columns:1fr 1fr}.card{border-bottom:1px solid var(--line)}}
+.ovl{position:fixed;inset:0;background:rgba(16,16,16,.5);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+.modal{background:#fff;border:1px solid var(--ink);border-radius:0;padding:30px;max-width:440px;width:100%}
+.modal p{font-size:14.5px;line-height:1.6;margin-bottom:18px}
+.modal input{margin-bottom:18px}
 .mrow{display:flex;gap:10px;justify-content:flex-end}
-@media(prefers-reduced-motion:no-preference){.panel,.card{animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:no-preference){.panel,.card{animation:rise .3s ease both}@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div class="eyebrow">📈 Monthly · Instagram + Ads + Sales</div>
+  <div class="eyebrow">Monthly — Instagram · Ads · Sales</div>
   <h1>Performance Analyzer</h1>
   <p class="sub">Track every account in one place. Pick an account to drill in, or <b>All accounts</b> to compare them side by side. Organic is always Total − Ads, never an assumption.</p>
   <div class="accbar" id="accBar" role="tablist" aria-label="Accounts"></div>
   <nav>
-    <button class="on" data-tab="dash">📊 Dashboard</button>
-    <button data-tab="input">✏️ Data entry</button>
-    <button data-tab="thresh">🎯 Thresholds</button>
+    <button class="on" data-tab="dash">Dashboard</button>
+    <button data-tab="input">Data Entry</button>
+    <button data-tab="thresh">Thresholds</button>
   </nav>
 </header>
 <main>
@@ -160,10 +165,12 @@ footer{margin-top:36px;color:var(--faint);font-size:12px;text-align:center;line-
   <div class="panel">
     <h2>Saving &amp; backup</h2>
     <p class="hint" id="saveState" style="font-weight:700"></p>
+    <p class="hint" id="syncState" style="font-weight:700"></p>
     <p class="hint">Auto-save keeps data in this browser on this device. To move data to another device or teammate — or as a safety copy — use Export; they open the same file and Import it.</p>
     <div class="row" style="margin-top:0">
       <button class="btn ghost" id="exportBtn">Export workspace (JSON)</button>
       <button class="btn ghost" id="importBtn">Import workspace</button>
+      <button class="btn ghost" id="pullBtn" hidden>Reload from cloud</button>
       <button class="btn danger" id="wipeBtn">Erase saved data</button>
       <input type="file" id="importFile" accept=".json" hidden>
     </div>
@@ -269,7 +276,7 @@ let accounts = [
 ];
 let curAcc = 0;          // index into accounts, or -1 = ALL
 let editIdx = -1;
-const ACC_COLORS = ['#E85D75','#2E9E63','#D98E1F','#4A90C2','#9B6BC7','#E0714A','#2FA8A0','#C75B9B'];
+const ACC_COLORS = ['#101010','#8C8A84','#B23A2E','#3D5A80','#9A7B2D','#3D7A54','#6B5B95','#C0885E'];
 const accColor = i => ACC_COLORS[i % ACC_COLORS.length];
 
 // ---------- auto-save (browser local storage) ----------
@@ -278,12 +285,14 @@ let storageOK = false;
 try{ localStorage.setItem('__ig_test','1'); localStorage.removeItem('__ig_test'); storageOK = true; }catch(e){ storageOK = false; }
 
 function persist(){
-  if(!storageOK) return;
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({version:2, savedAt:new Date().toISOString(), thresholds, accounts, curAcc}));
-    const el = document.getElementById('saveState');
-    if(el) el.textContent = '✓ Auto-saved '+new Date().toLocaleTimeString();
-  }catch(e){ /* storage full or blocked — export button still works */ }
+  if(storageOK){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({version:2, savedAt:new Date().toISOString(), thresholds, accounts, curAcc}));
+      const el = document.getElementById('saveState');
+      if(el) el.textContent = '\u2713 Auto-saved '+new Date().toLocaleTimeString();
+    }catch(e){ /* storage full or blocked \u2014 export button still works */ }
+  }
+  scheduleCloudSave();
 }
 function loadSaved(){
   if(!storageOK) return;
@@ -303,6 +312,63 @@ function updateSaveBanner(){
     ? '✓ Auto-save is ON — data is stored in this browser and reloads automatically when you reopen the file.'
     : '⚠ Auto-save unavailable in this window (preview mode). Download the file and open it in your browser; meanwhile use Export/Import.';
   el.style.color = storageOK ? 'var(--pandan)' : 'var(--mango)';
+}
+
+// ---------- OPTIONAL cloud sync (Supabase) ----------
+// To share one dataset across all devices: create a free Supabase project,
+// run the setup SQL (see deployment guide), then fill these three values and redeploy.
+// Leave url/anonKey empty to keep the app device-local (works exactly as before).
+const CLOUD = {
+  url: 'https://pgigbtkftdsxdziiewur.supabase.co',   // Maha Brandhouse project
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnaWdidGtmdGRzeGR6aWlld3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwNTIyNDYsImV4cCI6MjA5ODYyODI0Nn0.LVc8LhJoE0GT-t6d6W0PbselfjUzKvpbw-pZtIoc48o',
+  workspace: 'duatiga'  // devices using the same code share one dataset
+};
+const cloudOn = () => !!(CLOUD.url && CLOUD.anonKey);
+function setSync(msg, ok){
+  const el = document.getElementById('syncState'); if(!el) return;
+  el.textContent = msg; el.style.color = ok ? 'var(--pandan)' : 'var(--chili)';
+}
+async function cloudSave(){
+  if(!cloudOn()) return;
+  try{
+    const res = await fetch(CLOUD.url+'/rest/v1/ig_workspace', {
+      method:'POST',
+      headers:{ apikey: CLOUD.anonKey, Authorization: 'Bearer '+CLOUD.anonKey,
+        'Content-Type':'application/json', Prefer:'resolution=merge-duplicates' },
+      body: JSON.stringify([{ id: CLOUD.workspace,
+        data: {version:2, thresholds, accounts},
+        updated_at: new Date().toISOString() }])
+    });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    setSync('☁ Synced to cloud · '+new Date().toLocaleTimeString(), true);
+  }catch(e){
+    setSync('☁ Cloud sync failed — data is still saved on this device. Will retry on next change.', false);
+  }
+}
+let syncTimer = null;
+function scheduleCloudSave(){ if(!cloudOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(cloudSave, 800); }
+async function cloudLoad(){
+  if(!cloudOn()) return false;
+  try{
+    const res = await fetch(CLOUD.url+'/rest/v1/ig_workspace?id=eq.'+encodeURIComponent(CLOUD.workspace)+'&select=data', {
+      headers:{ apikey: CLOUD.anonKey, Authorization: 'Bearer '+CLOUD.anonKey }
+    });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const rows = await res.json();
+    if(rows.length && rows[0].data){
+      const d = rows[0].data;
+      if(d.accounts && Array.isArray(d.accounts)) accounts = d.accounts;
+      if(d.thresholds) thresholds = d.thresholds;
+      if(curAcc >= accounts.length) curAcc = accounts.length ? 0 : -1;
+      setSync('☁ Cloud sync ON — shared data loaded.', true);
+      return true;
+    }
+    setSync('☁ Cloud sync ON — no shared data yet; your next change creates it.', true);
+    return false;
+  }catch(e){
+    setSync('☁ Could not reach cloud — using data saved on this device.', false);
+    return false;
+  }
 }
 
 // ---------- derived metrics (the corrected formulas) ----------
@@ -567,9 +633,9 @@ function chartCommon(){
   const css = getComputedStyle(document.documentElement);
   const dim = css.getPropertyValue('--dim').trim(), line = css.getPropertyValue('--line').trim();
   return {responsive:true,
-    plugins:{legend:{labels:{color:dim, font:{family:"'Plus Jakarta Sans'",size:11,weight:600}}}},
-    scales:{x:{ticks:{color:dim,font:{family:"'Plus Jakarta Sans'",size:11,weight:600}},grid:{color:line}},
-            y:{ticks:{color:dim,font:{family:"'Plus Jakarta Sans'",size:11,weight:600}},grid:{color:line}}}};
+    plugins:{legend:{labels:{color:dim, font:{family:"'Archivo'",size:10,weight:500}}}},
+    scales:{x:{ticks:{color:dim,font:{family:"'Archivo'",size:10,weight:500}},grid:{color:line}},
+            y:{ticks:{color:dim,font:{family:"'Archivo'",size:10,weight:500}},grid:{color:line}}}};
 }
 
 // ---------- dashboard ----------
@@ -779,10 +845,24 @@ document.getElementById('wipeBtn').addEventListener('click', async ()=>{
 });
 
 loadSaved();
-renderAccBar(); renderAccList(); renderThresh(); renderChips(); renderDash();
-updateSaveBanner();
-document.getElementById('entryForAcc').hidden = (curAcc===-1);
-document.getElementById('entryPickAcc').hidden = (curAcc!==-1);
+(async ()=>{
+  if(cloudOn()){
+    await cloudLoad();          // shared data wins over device-local copy
+  }
+  renderAccBar(); renderAccList(); renderThresh(); renderChips(); renderDash();
+  updateSaveBanner();
+  document.getElementById('entryForAcc').hidden = (curAcc===-1);
+  document.getElementById('entryPickAcc').hidden = (curAcc!==-1);
+  const pb = document.getElementById('pullBtn');
+  if(cloudOn()){
+    pb.hidden = false;
+    pb.addEventListener('click', async ()=>{
+      await cloudLoad();
+      if(storageOK){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({version:2, savedAt:new Date().toISOString(), thresholds, accounts, curAcc})); }catch(e){} }
+      renderThresh(); refresh();
+    });
+  }
+})();
 </script>
 </body>
 </html>
